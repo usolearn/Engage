@@ -344,7 +344,7 @@ public class MainActivity extends Activity {
             final SpeechRecognizer session=SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
             recognizer=session;
             session.setRecognitionListener(new RecognitionListener(){
-                public void onReadyForSpeech(Bundle b){voiceStatus.setText(calibrate?"Calibration listening…":dictation?"Listening for message…":"Listening for command…");if(calibrate)updateCalibrationPrompt("Listening…");}
+                public void onReadyForSpeech(Bundle b){if(recognizer!=session)return;voiceStatus.setText(calibrate?"Calibration listening…":dictation?"Listening for message…":"Listening for command…");if(calibrate)updateCalibrationPrompt("Listening…");}
                 public void onBeginningOfSpeech(){}
                 public void onRmsChanged(float f){if(calibrate&&recognizer==session)updateCalibrationPrompt("Microphone signal: "+String.format(Locale.US,"%.1f dB (relative)",f));}
                 public void onBufferReceived(byte[] b){}
@@ -396,6 +396,10 @@ public class MainActivity extends Activity {
         }
     }
     private void stop(){listening=false;SpeechRecognizer old=recognizer;recognizer=null;if(old!=null){old.cancel();old.destroy();}if(voiceStatus!=null)voiceStatus.setText("Microphone idle.");}
-    @Override protected void onPause(){stopStartupCue();super.onPause();}
+    @Override protected void onPause() {
+        stop();
+        stopStartupCue();
+        super.onPause();
+    }
     @Override protected void onStop(){stop();super.onStop();}
 }
